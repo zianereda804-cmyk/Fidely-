@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>FIDELY — Fidélité digitale</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f5f5f3;--ink:#111;--muted:#777;--line:#e5e5e2;--card:#fff;--dark:#111}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:1050px;margin:auto;min-height:100vh}
+header{background:#111;color:#fff;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:25px;font-weight:850;letter-spacing:2px}.tag{font-size:10px;letter-spacing:2px;color:#aaa}
+main{padding:22px}.topline{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:27px;letter-spacing:-.8px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}
+.btn{border:1px solid #111;background:#111;color:#fff;padding:11px 15px;border-radius:10px;font-weight:650}.btn.light{background:#fff;color:#111;border-color:var(--line)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid var(--line);background:#fff;padding:9px 13px;border-radius:999px}.tab.active{background:#111;color:#fff;border-color:#111}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat,.panel,.client{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px}.stat strong{font-size:27px;display:block;letter-spacing:-1px}.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:12px;color:#666}.field input{border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;min-width:0}
+.list{display:flex;flex-direction:column;gap:9px}.client{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px}.client strong{display:block}.pill{font-size:11px;background:#f0f0ee;border-radius:99px;padding:5px 8px;white-space:nowrap}
+.hidden{display:none!important}.notice{padding:11px 13px;border-radius:10px;background:#f1f1ee;color:#555;font-size:12px;margin-top:12px}.cardface{background:#111;color:#fff;border-radius:17px;padding:20px;max-width:430px}.cardface .brand{font-weight:850;letter-spacing:2px;font-size:20px}.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:19px 0}.stamp{aspect-ratio:1;border:1px solid #555;border-radius:9px;display:grid;place-items:center;color:#aaa;font-weight:700}.stamp.done{background:#fff;color:#111;border-color:#fff}.qr{background:#fff;border-radius:12px;padding:10px;display:inline-block;margin-top:10px}.qr img{width:150px;height:150px;display:block}.scanner{width:100%;max-width:440px;background:#111;border-radius:12px;overflow:hidden}.scanner video{width:100%;display:block}.empty{padding:22px;text-align:center;color:#888;border:1px dashed #ddd;border-radius:12px}
+footer{padding:18px 22px;color:#999;font-size:11px;border-top:1px solid var(--line)}
+@media(max-width:700px){main{padding:16px}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.topline{align-items:start}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="logo">FIDELY.</div><div class="tag">LA FIDÉLITÉ, AUTREMENT.</div></div><div class="small" style="color:#aaa">PROTOTYPE V1</div></header>
+<main>
+  <section id="dashboard">
+    <div class="topline"><div><h1>Espace professionnel</h1><div class="muted small">Bienvenue dans votre espace de fidélité.</div></div><button class="btn" id="showAdd">+ Ajouter un client</button></div>
+    <div class="stats">
+      <div class="stat"><strong id="totalClients">0</strong><span>Clients enregistrés</span></div>
+      <div class="stat"><strong id="rewards">0</strong><span>Récompenses disponibles</span></div>
+      <div class="stat"><strong id="visits">0</strong><span>Visites validées</span></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="customers">Clients</button>
+      <button class="tab" data-tab="scanner">Scanner un QR</button>
+      <button class="tab" data-tab="add">Ajouter un client</button>
+    </div>
+    <div id="customersPanel" class="panel">
+      <div class="row"><h2>Vos clients</h2><input id="search" placeholder="Rechercher un client…" style="max-width:210px;border:1px solid #e5e5e2;border-radius:9px;padding:9px"></div>
+      <div id="clientList" class="list"></div>
+    </div>
+    <div id="scannerPanel" class="panel hidden">
+      <h2>Scanner le QR code du client</h2>
+      <p class="muted small">Autorisez la caméra, puis placez le QR code du client dans le cadre. Si votre navigateur ne prend pas en charge le scan, saisissez son code manuellement.</p>
+      <div id="cameraArea" class="scanner hidden"><video id="video" playsinline></video></div>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin:12px 0">
+        <button class="btn" id="startScan">Activer la caméra</button><button class="btn light" id="stopScan">Arrêter</button>
+      </div>
+      <div class="field"><label>Code client</label><div class="row"><input id="manualCode" placeholder="Ex. FIDELY-AB12CD" style="flex:1"><button class="btn" id="validateCode">Valider</button></div></div>
+      <div id="scanMessage" class="notice">Une visite ne peut être validée que depuis cet espace professionnel.</div>
+    </div>
+    <div id="addPanel" class="panel hidden">
+      <h2>Créer une carte client</h2>
+      <div class="field"><label>Prénom du client</label><input id="newName" placeholder="Ex. Nahil"></div>
+      <div class="field"><label>Adresse e-mail (facultatif pour cette démo)</label><input id="newEmail" type="email" placeholder="client@exemple.fr"></div>
+      <button class="btn" id="createClient">Créer la carte</button>
+      <div class="notice">Dans cette maquette, les données restent enregistrées uniquement dans ce navigateur. N'utilisez pas de vraies données personnelles.</div>
+    </div>
+    <div id="detailPanel" class="panel hidden">
+      <div class="row"><div><h2 id="detailTitle">Carte client</h2><div class="muted small" id="detailSub"></div></div><button class="btn light" id="backClients">← Retour</button></div>
+      <div style="margin-top:15px" id="detailContent"></div>
+    </div>
+  </section>
+</main>
+<footer>FIDELY V1 — Démonstration locale. Pas encore de comptes sécurisés, de base de données partagée ni d'envoi de messages.</footer>
+</div>
+<script>
+const KEY='fidely_demo_clients_v1';
+let clients=JSON.parse(localStorage.getItem(KEY)||'[]'), activeId=null, stream=null, scanTimer=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(clients));render()}
+function idgen(){return 'FIDELY-'+Math.random().toString(36).slice(2,8).toUpperCase()}
+function tab(name){
+  ['customers','scanner','add'].forEach(x=>$(x+'Panel').classList.toggle('hidden',x!==name));
+  $('detailPanel').classList.add('hidden');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  if(name!=='scanner') stopCamera();
+}
+function render(){
+  $('totalClients').textContent=clients.length;
+  $('rewards').textContent=clients.filter(c=>c.stamps>=10&&!c.rewardUsed).length;
+  $('visits').textContent=clients.reduce((a,c)=>a+c.totalVisits,0);
+  const q=$('search').value.toLowerCase();
+  const arr=clients.filter(c=>c.name.toLowerCase().includes(q)||c.code.toLowerCase().includes(q));
+  $('clientList').innerHTML=arr.length?arr.map(c=>`<div class="client"><div><strong>${esc(c.name)}</strong><span class="muted small">${esc(c.code)}</span></div><div style="display:flex;align-items:center;gap:8px"><span class="pill">${c.stamps}/10 visites</span><button class="btn light" data-open="${c.id}">Voir</button></div></div>`).join(''):'<div class="empty">Aucun client pour le moment. Créez votre première carte.</div>';
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showDetail(b.dataset.open));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function qrUrl(c){return 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(c.code)}
+function showDetail(id){
+  const c=clients.find(x=>x.id===id);if(!c)return;activeId=id;
+  ['customersPanel','scannerPanel','addPanel'].forEach(x=>$(x).classList.add('hidden'));
+  $('detailPanel').classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  $('detailTitle').textContent='Carte de '+c.name;$('detailSub').textContent=c.code+' · '+c.totalVisits+' visites au total';
+  const boxes=Array.from({length:10},(_,i)=>`<div class="stamp ${i<c.stamps?'done':''}">${i<c.stamps?'✓':i+1}</div>`).join('');
+  $('detailContent').innerHTML=`<div class="cardface"><div class="row"><div class="brand">FIDELY.</div><span class="small" style="color:#aaa">CARTE FIDÉLITÉ</span></div><h2 style="font-size:25px;margin:18px 0 0">${esc(c.name)}</h2><div class="small" style="color:#aaa">Votre fidélité est récompensée.</div><div class="stamps">${boxes}</div><div class="row"><span class="small" style="color:#aaa">${c.stamps}/10 visites validées</span><strong>${Math.max(0,10-c.stamps)} restantes</strong></div><div style="height:5px;background:#444;border-radius:5px;margin-top:9px"><div style="height:5px;width:${Math.min(100,c.stamps*10)}%;background:#fff;border-radius:5px"></div></div><div style="text-align:center;margin-top:17px;font-weight:750;letter-spacing:1px">10 VISITES = 1 COUPE OFFERTE</div></div>
+  <div class="qr"><img alt="QR code personnel de ${esc(c.name)}" src="${qrUrl(c)}"><div class="small" style="text-align:center;color:#555">QR personnel</div></div>
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:14px"><button class="btn" id="addVisit" ${c.stamps>=10?'disabled':''}>Valider une visite</button><button class="btn light" id="redeem" ${c.stamps<10||c.rewardUsed?'disabled':''}>Marquer la récompense utilisée</button></div>
+  <div class="notice">${c.stamps>=10?(c.rewardUsed?'Récompense déjà utilisée.':'Récompense débloquée ! Le professionnel doit confirmer son utilisation.'):'Encore '+(10-c.stamps)+' visite(s) avant la récompense.'} Le QR code contient uniquement un identifiant de démonstration.</div>`;
+  $('addVisit').onclick=()=>{if(c.stamps<10){c.stamps++;c.totalVisits++;c.lastVisit=new Date().toISOString();if(c.stamps===10)c.rewardUsed=false;save();showDetail(id)}};
+  $('redeem').onclick=()=>{if(c.stamps>=10&&!c.rewardUsed){c.rewardUsed=true;c.stamps=0;save();showDetail(id)}};
+}
+function create(){
+  const name=$('newName').value.trim();if(!name){alert('Saisissez le prénom du client.');return}
+  const c={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,email:$('newEmail').value.trim(),code:idgen(),stamps:0,totalVisits:0,rewardUsed:false,lastVisit:null,createdAt:new Date().toISOString()};
+  clients.unshift(c);$('newName').value='';$('newEmail').value='';save();showDetail(c.id);
+}
+function findCode(code){const c=clients.find(x=>x.code.toUpperCase()===code.trim().toUpperCase());if(!c){$('scanMessage').textContent='Code introuvable. Vérifiez le QR code.';return}showDetail(c.id);$('scanMessage').textContent='Client trouvé : '+c.name}
+async function startCamera(){
+  if(!('BarcodeDetector' in window)){ $('scanMessage').textContent='Le scan caméra n’est pas pris en charge par ce navigateur. Utilisez le code client sous le QR code.';return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    $('video').srcObject=stream;await $('video').play();$('cameraArea').classList.remove('hidden');
+    const detector=new BarcodeDetector({formats:['qr_code']});
+    scanTimer=setInterval(async()=>{try{const codes=await detector.detect($('video'));if(codes.length){const raw=codes[0].rawValue;findCode(raw);stopCamera()}}catch(e){}},500);
+  }catch(e){$('scanMessage').textContent='Caméra inaccessible. Vérifiez les autorisations ou utilisez le code manuel.'}
+}
+function stopCamera(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cameraArea').classList.add('hidden')}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('showAdd').onclick=()=>tab('add');$('createClient').onclick=create;$('search').oninput=render;
+$('validateCode').onclick=()=>findCode($('manualCode').value);$('startScan').onclick=startCamera;$('stopScan').onclick=stopCamera;
+$('backClients').onclick=()=>tab('customers');
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
